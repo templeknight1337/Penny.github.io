@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penny – Bühnenchronik</title>
+  <style>
+    :root{
+      --bg:#120d13;
+      --bg-2:#1b131e;
+      --bg-3:#241625;
+      --panel:#231723;
+      --panel-2:#2f1d2f;
+      --ink:#f5ead9;
+      --muted:#dbc8ad;
+      --soft:#af9a7c;
+      --gold:#d8b06b;
+      --gold-soft:rgba(216,176,107,.16);
+      --wine:#6a294f;
+      --rose:#ab5b7c;
+      --violet:#7d4d98;
+      --teal:#3a8076;
+      --ember:#f1ba72;
+      --line:rgba(216,176,107,.2);
+      --shadow:rgba(0,0,0,.42);
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      color:var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height:1.75;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(171,91,124,.16), transparent 22%),
+        radial-gradient(circle at 88% 10%, rgba(58,128,118,.11), transparent 20%),
+        radial-gradient(circle at 50% -10%, rgba(216,176,107,.08), transparent 30%),
+        linear-gradient(180deg, #130d13 0%, #1a121c 40%, #110c12 100%);
+      overflow-x:hidden;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.38;
+      background:
+        linear-gradient(90deg, transparent 0 12%, rgba(0,0,0,.06) 12% 13%, transparent 13% 87%, rgba(0,0,0,.06) 87% 88%, transparent 88% 100%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.008) 0 1px, transparent 1px 140px),
+        repeating-linear-gradient(180deg, rgba(255,255,255,.008) 0 1px, transparent 1px 110px);
+      mix-blend-mode:soft-light;
+    }
+
+    body::after{
+      content:"";
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(circle at center, transparent 58%, rgba(0,0,0,.28) 100%),
+        linear-gradient(180deg, rgba(0,0,0,.05), transparent 18%, transparent 82%, rgba(0,0,0,.14));
+    }
+
+    .container{
+      width:min(1220px, calc(100% - 2rem));
+      margin:0 auto;
+    }
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:60;
+      backdrop-filter:blur(12px);
+      background:rgba(16,10,17,.84);
+      border-bottom:1px solid var(--line);
+    }
+
+    .topbar-inner{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:1rem;
+      padding:.9rem 0;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:.8rem;
+      color:var(--ink);
+      text-decoration:none;
+      letter-spacing:.04em;
+      font-weight:700;
+    }
+
+    .sigil{
+      width:2.5rem;
+      height:2.5rem;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      color:var(--gold);
+      border:1px solid var(--line);
+      background:
+        radial-gradient(circle at 35% 35%, rgba(255,255,255,.14), transparent 42%),
+        linear-gradient(145deg, rgba(171,91,124,.18), rgba(58,128,118,.1));
+      box-shadow:0 .9rem 2rem rgba(0,0,0,.33), inset 0 1px 0 rgba(255,255,255,.05);
+      font-size:1.15rem;
+    }
+
+    .nav{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      gap:.45rem;
+    }
+
+    .nav a{
+      color:var(--muted);
+      text-decoration:none;
+      padding:.42rem .72rem;
+      border-radius:999px;
+      font-size:.94rem;
+      border:1px solid transparent;
+      transition:.2s ease;
+    }
+
+    .nav a:hover{
+      color:var(--ink);
+      border-color:var(--line);
+      background:rgba(255,255,255,.03);
+    }
+
+    .hero{
+      position:relative;
+      padding:6rem 0 3rem;
+    }
+
+    .curtain{
+      position:absolute;
+      inset:0 0 auto 0;
+      height:210px;
+      pointer-events:none;
+      opacity:.42;
+      background:
+        linear-gradient(180deg, rgba(106,41,79,.34), rgba(106,41,79,0)),
+        repeating-linear-gradient(90deg,
+          rgba(106,41,79,.6) 0 44px,
+          rgba(125,77,152,.38) 44px 88px,
+          rgba(106,41,79,.58) 88px 132px);
+      mask-image:linear-gradient(180deg, rgba(0,0,0,1), rgba(0,0,0,.4), transparent);
+    }
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.36fr .92fr;
+      gap:1.2rem;
+      align-items:stretch;
+    }
+
+    .panel,
+    .hero-panel,
+    .small-card,
+    .story-card,
+    .fact-card,
+    .contact-card,
+    .notice-card{
+      position:relative;
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:28px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015)),
+        linear-gradient(180deg, rgba(36,22,37,.94), rgba(19,13,20,.98));
+      box-shadow:0 1.1rem 2.3rem var(--shadow), inset 0 1px 0 rgba(255,255,255,.045);
+    }
+
+    .panel::before,
+    .hero-panel::before,
+    .small-card::before,
+    .story-card::before,
+    .fact-card::before,
+    .contact-card::before,
+    .notice-card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(circle at top right, rgba(216,176,107,.1), transparent 22%),
+        radial-gradient(circle at bottom left, rgba(171,91,124,.12), transparent 24%);
+    }
+
+    .hero-copy{padding:3rem 3rem 2.7rem}
+
+    .eyebrow{
+      display:inline-flex;
+      gap:.55rem;
+      align-items:center;
+      margin-bottom:1rem;
+      color:var(--gold);
+      letter-spacing:.15em;
+      text-transform:uppercase;
+      font-size:.77rem;
+    }
+
+    h1,h2,h3,h4{margin:0 0 .72rem;line-height:1.14}
+    h1{font-size:clamp(2.8rem, 5vw, 4.9rem)}
+    h2{font-size:clamp(1.65rem, 3vw, 2.25rem)}
+    h3{font-size:1.08rem;color:var(--gold)}
+    h4{font-size:1rem;color:var(--ink)}
+
+    .subtitle{
+      max-width:64ch;
+      color:var(--muted);
+      font-size:1.07rem;
+    }
+
+    .hero-columns{
+      display:grid;
+      grid-template-columns:1.06fr .94fr;
+      gap:1rem;
+      margin-top:1.45rem;
+    }
+
+    .quote-box,
+    .letter-box,
+    .micro-panel{
+      padding:1rem 1.05rem;
+      border-radius:18px;
+      border:1px solid rgba(216,176,107,.16);
+      background:rgba(255,255,255,.03);
+    }
+
+    .quote-box{
+      border-left:3px solid var(--gold);
+      font-style:italic;
+      color:#f9efd9;
+    }
+
+    .quote-box span{
+      display:block;
+      margin-top:.6rem;
+      color:var(--soft);
+      font-style:normal;
+      font-size:.9rem;
+      letter-spacing:.04em;
+    }
+
+    .letter-box small,
+    .micro-panel small,
+    .section-tag{
+      display:block;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      color:var(--soft);
+      margin-bottom:.4rem;
+      font-size:.72rem;
+    }
+
+    .hero-side{
+      display:grid;
+      gap:1rem;
+    }
+
+    .portrait-card{
+      position:relative;
+      overflow:hidden;
+      border:1px solid rgba(216,176,107,.18);
+      border-radius:26px;
+      padding:1.35rem;
+      background:linear-gradient(180deg, rgba(34,21,35,.96), rgba(21,14,23,.98));
+      box-shadow:0 1rem 2rem rgba(0,0,0,.35);
+    }
+
+    .portrait-card::before{
+      content:"";
+      position:absolute;
+      inset:-12% auto auto 52%;
+      width:18rem;
+      height:18rem;
+      border-radius:50%;
+      background:radial-gradient(circle, rgba(216,176,107,.14), transparent 66%);
+      pointer-events:none;
+    }
+
+    .stage-medallion{
+      width:100%;
+      max-width:300px;
+      margin:0 auto 1rem;
+      aspect-ratio:1/1;
+      border-radius:50%;
+      position:relative;
+      border:1px solid rgba(216,176,107,.24);
+      background:
+        radial-gradient(circle, rgba(255,245,222,.08) 0 20%, transparent 20% 22%, rgba(216,176,107,.08) 22% 24%, transparent 24%),
+        radial-gradient(circle, transparent 0 44%, rgba(216,176,107,.16) 44% 45%, transparent 45% 61%, rgba(216,176,107,.11) 61% 62%, transparent 62%),
+        conic-gradient(from 0deg, rgba(171,91,124,.08), rgba(58,128,118,.08), rgba(216,176,107,.08), rgba(125,77,152,.1), rgba(171,91,124,.08));
+      box-shadow:inset 0 0 58px rgba(0,0,0,.5), 0 1rem 2rem rgba(0,0,0,.32);
+    }
+
+    .stage-medallion::before{
+      content:"♬";
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      color:rgba(216,176,107,.88);
+      font-size:4.1rem;
+      text-shadow:0 0 18px rgba(216,176,107,.22);
+    }
+
+    .stage-medallion::after{
+      content:"✦  ✦  ✦";
+      position:absolute;
+      left:50%;
+      bottom:1.25rem;
+      transform:translateX(-50%);
+      color:rgba(245,234,217,.55);
+      letter-spacing:.45em;
+      font-size:.78rem;
+    }
+
+    .vital-list{
+      list-style:none;
+      margin:0;
+      padding:0;
+      display:grid;
+      gap:.68rem;
+    }
+
+    .vital-list li{
+      display:flex;
+      justify-content:space-between;
+      gap:1rem;
+      padding:.72rem .8rem;
+      border-radius:16px;
+      background:rgba(255,255,255,.026);
+      border:1px solid rgba(216,176,107,.11);
+    }
+
+    .vital-list span:first-child{color:var(--muted)}
+    .vital-list span:last-child{text-align:right;color:var(--ink)}
+
+    .hero-notes{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:1rem;
+    }
+
+    .small-card{padding:1.1rem 1rem 1rem}
+
+    .small-card p,
+    .panel p,
+    .story-card p,
+    .fact-card p,
+    .contact-card p,
+    .notice-card p{
+      margin:.4rem 0 0;
+      color:var(--muted);
+    }
+
+    .section{
+      padding:1.15rem 0 0;
+    }
+
+    .section-header{
+      margin-bottom:1.1rem;
+      padding:0 .1rem;
+    }
+
+    .section-header p{
+      max-width:70ch;
+      color:var(--muted);
+      margin:0;
+    }
+
+    .two-col{
+      display:grid;
+      grid-template-columns:1.08fr .92fr;
+      gap:1.2rem;
+    }
+
+    .panel-inner{padding:2rem 2rem 1.9rem}
+
+    .lead-text p{margin:0 0 1rem}
+
+    .story-grid{
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:1rem;
+      margin-top:1rem;
+    }
+
+    .story-card{padding:1.2rem 1.05rem 1.05rem}
+
+    .story-card .stage-no{
+      display:inline-grid;
+      place-items:center;
+      width:2rem;
+      height:2rem;
+      margin-bottom:.7rem;
+      border-radius:50%;
+      border:1px solid rgba(216,176,107,.18);
+      color:var(--gold);
+      background:rgba(255,255,255,.03);
+      font-size:.88rem;
+    }
+
+    .timeline{
+      display:grid;
+      gap:.95rem;
+    }
+
+    .timeline-item{
+      position:relative;
+      padding:1rem 1rem 1rem 3rem;
+      border-radius:22px;
+      border:1px solid rgba(216,176,107,.14);
+      background:rgba(255,255,255,.026);
+    }
+
+    .timeline-item::before{
+      content:"";
+      position:absolute;
+      left:1.15rem;
+      top:1.15rem;
+      bottom:-1rem;
+      width:1px;
+      background:linear-gradient(180deg, rgba(216,176,107,.34), rgba(216,176,107,.03));
+    }
+
+    .timeline-item:last-child::before{bottom:1.15rem}
+
+    .timeline-dot{
+      position:absolute;
+      left:.82rem;
+      top:1.02rem;
+      width:.68rem;
+      height:.68rem;
+      border-radius:50%;
+      background:radial-gradient(circle, var(--ember), var(--wine));
+      box-shadow:0 0 0 5px rgba(216,176,107,.08);
+    }
+
+    .timeline-item h4{margin-bottom:.35rem}
+    .timeline-item p{margin:0;color:var(--muted)}
+
+    .facts-grid,
+    .places-grid,
+    .contacts-grid,
+    .notice-grid{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0,1fr));
+      gap:1rem;
+    }
+
+    .fact-card,
+    .contact-card,
+    .notice-card{padding:1.15rem 1rem 1rem}
+
+    .pill-list{
+      display:flex;
+      flex-wrap:wrap;
+      gap:.5rem;
+      margin-top:1rem;
+    }
+
+    .pill{
+      padding:.48rem .7rem;
+      border-radius:999px;
+      border:1px solid rgba(216,176,107,.18);
+      background:rgba(255,255,255,.03);
+      color:var(--ink);
+      font-size:.92rem;
+    }
+
+    .focus-quote{
+      padding:1.2rem 1.15rem;
+      border-radius:20px;
+      border:1px solid rgba(216,176,107,.16);
+      background:
+        linear-gradient(135deg, rgba(171,91,124,.12), rgba(58,128,118,.07));
+      color:#f7ecd8;
+      font-style:italic;
+      margin-top:1rem;
+    }
+
+    .focus-quote span{
+      display:block;
+      margin-top:.7rem;
+      color:var(--soft);
+      font-style:normal;
+      font-size:.9rem;
+    }
+
+    .goal-list,
+    .insight-list{
+      list-style:none;
+      padding:0;
+      margin:1rem 0 0;
+      display:grid;
+      gap:.8rem;
+    }
+
+    .goal-list li,
+    .insight-list li{
+      padding:.9rem 1rem;
+      border-radius:18px;
+      border:1px solid rgba(216,176,107,.13);
+      background:rgba(255,255,255,.026);
+      color:var(--muted);
+    }
+
+    .goal-list strong,
+    .insight-list strong{color:var(--ink)}
+
+    .closing{
+      padding:1.2rem 0 4rem;
+    }
+
+    .closing-card{
+      padding:2rem 2rem 1.85rem;
+      border-radius:30px;
+      border:1px solid var(--line);
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.015)),
+        linear-gradient(180deg, rgba(35,22,36,.94), rgba(18,12,19,.98));
+      box-shadow:0 1.1rem 2.3rem var(--shadow), inset 0 1px 0 rgba(255,255,255,.04);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .closing-card::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background:
+        radial-gradient(circle at top left, rgba(216,176,107,.1), transparent 22%),
+        radial-gradient(circle at bottom right, rgba(58,128,118,.1), transparent 24%);
+    }
+
+    .footer-note{
+      margin-top:1rem;
+      color:var(--soft);
+      font-size:.92rem;
+      letter-spacing:.03em;
+    }
+
+    @media (max-width: 1040px){
+      .hero-grid,
+      .two-col,
+      .story-grid,
+      .facts-grid,
+      .places-grid,
+      .contacts-grid,
+      .notice-grid{
+        grid-template-columns:1fr;
+      }
+
+      .hero-columns,
+      .hero-notes{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 760px){
+      .topbar-inner{align-items:flex-start;flex-direction:column}
+      .nav{justify-content:flex-start}
+      .hero{padding-top:5rem}
+      .hero-copy,
+      .panel-inner,
+      .closing-card{padding:1.45rem}
+      .container{width:min(1220px, calc(100% - 1rem))}
+      .vital-list li{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#anfang">
+        <div class="sigil">♬</div>
+        <div>
+          <div>Penny – Bühnenchronik</div>
+        </div>
+      </a>
+      <nav class="nav">
+        <a href="#wer">Wer du bist</a>
+        <a href="#reise">Lebensweg</a>
+        <a href="#wissen">Weltwissen</a>
+        <a href="#orte">Orte</a>
+        <a href="#kontakte">Kontakte</a>
+        <a href="#ziele">Ziele</a>
+      </nav>
+    </div>
+  </div>
+
+  <main id="anfang">
+    <section class="hero">
+      <div class="curtain"></div>
+      <div class="container hero-grid">
+        <article class="hero-panel">
+          <div class="hero-copy">
+            <div class="eyebrow">✦ Spielerhandout ✦ Wanderfunke ✦ Lied und Verlust</div>
+            <h1>Penny</h1>
+            <p class="subtitle">
+              Eine Drachengeborene mit dem Herzen einer Künstlerin. Sie trägt Licht, Musik und Leichtigkeit in Räume, die längst gelernt haben, hart zu werden. Doch hinter der Wärme steckt nicht bloß offene Freundlichkeit. Da sind Wagenräder auf staubigen Straßen, Stoffbahnen im Abendwind, Rykarns Fiedel, der Wanderfunke als gelebte Familie, dann die Marmorhöhen von Immerwacht, Jaskos Tod vor den Augen eines feinen Publikums und der langsame Zerfall einer Truppe, die unter Angst zusammenbrach. Seitdem ist Pennys Licht nicht unschuldig. Es ist Erinnerung, Trotz und der feste Wille, Menschen nicht noch einmal so leicht an Kälte und Macht zu verlieren.
+            </p>
+
+            <div class="hero-columns">
+              <div class="quote-box">
+                „Ich habe dich nicht gefunden, weil das Schicksal wollte, dass du gerettet wirst. Ich habe dich gefunden, weil ich hingesehen habe.“
+                <span>— Rykarn Flammenfiedel</span>
+              </div>
+              <div class="letter-box">
+                <small>Innere Leitlinie</small>
+                Penny macht Licht nicht, weil die Welt harmlos ist. Sie macht Licht, weil sie gelernt hat, wie rasch Menschen kalt werden, sobald Macht glaubt, sich alles erlauben zu dürfen.
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <aside class="hero-side">
+          <div class="portrait-card">
+            <div class="stage-medallion"></div>
+            <ul class="vital-list">
+              <li><span>Klasse</span><span>Bardin</span></li>
+              <li><span>Tonfall</span><span>hell, offen, herzlich</span></li>
+              <li><span>Prägung</span><span>reisende Künstlerfamilie</span></li>
+              <li><span>Wunde</span><span>Wanderfunke zerbrochen</span></li>
+              <li><span>Schwur</span><span>Gruppen zusammenhalten</span></li>
+            </ul>
+          </div>
+
+          <div class="hero-notes">
+            <div class="small-card">
+              <small>Bardischer Kern</small>
+              <h3>Freude als Widerstand</h3>
+              <p>Kunst ist für Penny nie nur Verzierung. Sie ist Trost, Verbindung und manchmal der letzte Beweis, dass ein Raum noch nicht ganz verroht ist.</p>
+            </div>
+            <div class="small-card">
+              <small>Verdeckte Härte</small>
+              <h3>Licht mit Schatten dahinter</h3>
+              <p>Sie wirkt leicht, weil sie die Stimmung trägt. Gerade darin versteckt sich, wie tief Verlust, Demütigung und Ungerechtigkeit sie wirklich treffen.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="wer">
+      <div class="container two-col">
+        <article class="panel">
+          <div class="panel-inner lead-text">
+            <div class="section-tag">Wer du bist</div>
+            <h2>Herz einer Künstlerin, Blick einer Reisenden</h2>
+            <p>
+              Penny ist wach, offen, mitreißend und von Natur aus auf Verbindung ausgerichtet. Sie sucht nicht zuerst nach Rang, Gesetz oder Ansehen, sondern nach dem, was zwischen Menschen passiert. Wer versucht, einen Streit klein zu halten, obwohl er innerlich brennt. Wer lacht, obwohl Angst dahintersteht. Wer in einer Menge nur Kulisse ist und wer wirklich gesehen wird.
+            </p>
+            <p>
+              Sie ist nicht für kahle Hallen gemacht, nicht für kaltes Protokoll und nicht für jene Form von Macht, die Freude nur duldet, solange sie sich kontrollieren lässt. Penny glaubt an Wärme, Musik, Lampenlicht und gemeinsames Tragen. Aber gerade das macht sie verletzlich. Sie ist leicht ablenkbar, oft gutgläubig und entscheidet schneller aus dem Herzen heraus, als es klug wäre.
+            </p>
+            <p>
+              Ihre Stärke ist deshalb nicht bloß Charme. Es ist die Weigerung, sich von der Härte der Welt zu derselben Härte formen zu lassen.
+            </p>
+
+            <div class="pill-list">
+              <span class="pill">offenherzig</span>
+              <span class="pill">friedenssuchend</span>
+              <span class="pill">leicht entflammbar für Freude</span>
+              <span class="pill">sozial scharfsinnig</span>
+              <span class="pill">emotional verletzlich</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-inner">
+            <div class="section-tag">Kurzbild</div>
+            <h2>Was Penny sofort lesbar macht</h2>
+            <ul class="insight-list">
+              <li><strong>Sie trägt Räume.</strong> Wenn Stille kippt, füllt sie sie. Wenn Menschen sich verhärten, versucht sie zuerst Wärme statt Druck.</li>
+              <li><strong>Sie kommt nicht aus Hallen, sondern von Straßen und Wagen.</strong> Ihre Welt ist reisend, praktisch und von Publikum geprägt.</li>
+              <li><strong>Sie glaubt an Gruppen.</strong> Nicht abstrakt, sondern aus Erfahrung. Für sie ist ein funktionierendes Ensemble fast so wertvoll wie ein Zuhause.</li>
+              <li><strong>Sie kennt öffentliche Demütigung.</strong> Darum reagiert sie empfindlich auf Menschen, die andere unter dem Deckmantel von Witz oder Höflichkeit kleinmachen.</li>
+            </ul>
+
+            <div class="focus-quote">
+              Penny spielt oft die Helle, die Begeisterte und die Leichte. Aber ein Teil davon ist Schutz. Wenn sie die Stimmung trägt, muss sie nicht immer offen zeigen, wie schnell sie Dunkelheit und Verlust wiedererkennt.
+              <span>— ihre verborgene Wahrheit</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="reise">
+      <div class="container">
+        <div class="section-header">
+          <h2>Lebensweg</h2>
+          <p>
+            Pennys Geschichte ist nicht die eines Hauses oder eines Clans. Sie beginnt auf Rädern, unter Stoffbahnen und Lampenlicht. Gerade deshalb lebt sie von langsamen Verschiebungen: von einem Kind, das im Wanderfunken Zugehörigkeit fand, von einer Truppe, die mehr Familie als Ensemble war, und von einem Fall, der nicht mit einem einzigen Schlag kam, sondern mit Spott, Schutzlosigkeit, Angst und einem sehr stillen Ende.
+          </p>
+        </div>
+
+        <div class="story-grid">
+          <article class="story-card">
+            <div class="stage-no">I</div>
+            <h3>Gefunden, nicht verklärt</h3>
+            <p>
+              Penny erinnert sich an keine Eltern, an keinen Clan und an keinen sicheren Anfang. Was bleibt, ist Rykarn Flammenfiedel. Er fand sie als Baby und machte aus diesem Fund kein Schicksalsmärchen. Er sah hin, nahm sie mit und ließ sie im Wanderfunken aufwachsen, als wäre Zugehörigkeit etwas, das man geben kann, ohne vorher nach Blut oder Herkunft zu fragen.
+            </p>
+          </article>
+
+          <article class="story-card">
+            <div class="stage-no">II</div>
+            <h3>Der Wanderfunke als Familie</h3>
+            <p>
+              Der Wanderfunke war kein glänzender Hofzirkus. Er war bunt, schief, warm und ehrlich. Mira Fadenflug, Onkel Brann, Siv Lichterkranz, Jasko Nadelzunge und Rykarn selbst bildeten keine perfekte Truppe, sondern eine gelebte Familie. Man aß zusammen, flickte Wagen, trug Verluste gemeinsam und verwandelte Abende für Fremde in kurze Stunden, in denen das Leben leichter wirkte.
+            </p>
+          </article>
+
+          <article class="story-card">
+            <div class="stage-no">III</div>
+            <h3>Immerwacht und die Demütigung</h3>
+            <p>
+              In Immerwacht schien erst alles größer, lauter und vielleicht auch hoffnungsvoller. Dann kam die Einladung in die Marmorhöhen zu Lord Cadrin Velcoran. Was wie Aufstieg wirkte, entpuppte sich als Vorführung von Macht. Das Publikum warf Brot, Wein, Obst und Soße nach den Künstlern und nannte es Spaß. Als Jasko die Erniedrigung nicht mehr hinnahm, tötete die Leibgarde ihn mit einem einzigen, sauberen Stoß.
+            </p>
+          </article>
+        </div>
+
+        <div class="two-col" style="margin-top:1.2rem;">
+          <article class="panel">
+            <div class="panel-inner">
+              <div class="section-tag">Chronik in Akten</div>
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <h4>Ein Kind auf einem Wagen</h4>
+                  <p>Penny wächst ohne sichere Herkunft auf. Rykarn findet sie als Baby und gibt ihr keinen erfundenen Adel, sondern etwas Verlässlicheres. Einen Platz bei sich, einen Namen und die Gewissheit, dass Hinschauen manchmal mehr bedeutet als jedes Blutband.</p>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <h4>Familie unter Stoffbahnen</h4>
+                  <p>Mira, Brann, Siv und Jasko werden zu ihren Leuten. Der Wanderfunke lebt nicht von Perfektion, sondern von Zusammenhalt. Die Wagen sind bunt, die Requisiten einfach, die Kunst nicht geschniegelt, sondern ehrlich. Gerade darin liegt für Penny der Kern von Heimat.</p>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <h4>Rykarn als Herz der Bühne</h4>
+                  <p>Rykarn bringt mit Flöte, Fiedel und Feuer selbst müde Plätze zum Schweigen. Penny steht oft an seiner Seite, singt, tanzt und wirbelt Bänder durch die Luft. Viele ihrer hellsten Erinnerungen sind an diesen einen Mann gebunden, der Freude nicht predigte, sondern herstellte.</p>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <h4>Immerwacht wirkt erst wie Aufstieg</h4>
+                  <p>In der Kaiserstadt scheint mehr Geld, mehr Publikum und mehr Reichweite möglich. Ein sauberer Bote bringt die Einladung zu einem Fest in den Marmorhöhen. Rykarn bleibt skeptisch, hofft aber, dass Kunst auch dort noch Menschen erreichen kann, wo Reichtum längst hart geworden ist.</p>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <h4>Velcorans Fest wird zur Vorführung von Macht</h4>
+                  <p>Zuerst spielt die Truppe ganz normal. Dann kippt die Stimmung. Brot fliegt, Wein spritzt, Essen wird wie an Tiere geworfen. Die Gäste lachen nicht aus Freude, sondern aus Überlegenheit. Penny lernt dort, dass feine Höflichkeit oft nur die hübsche Seite derselben Grausamkeit ist.</p>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <h4>Jaskos Tod und die Lüge von Ordnung</h4>
+                  <p>Jasko hält die Demütigung nicht mehr aus und geht auf Velcoran los, nicht aus Blutrausch, sondern weil er nicht erträgt, wie sie alle behandelt werden. Die Leibgarde tötet ihn sofort. Danach wird aus offenem Unrecht auf dem Papier Selbstverteidigung. Genau hier bricht Pennys Vertrauen in gerechte Ordnung auf.</p>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <h4>Der Wanderfunke fällt nicht laut, sondern langsam</h4>
+                  <p>Die Drohung Velcorans wirkt. Mira, Siv und Brann gehen nicht aus Lieblosigkeit, sondern aus Angst. Der Zirkus bricht nicht in einem Streit zusammen, sondern in stillen Gesprächen, gepackten Taschen und dem Wissen, dass Mut sehr viel schwerer wird, wenn Kinder, Zukunft und Leben daran hängen.</p>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-dot"></div>
+                  <h4>Rykarns Ende und Bret</h4>
+                  <p>Rykarn hält noch eine Rede über Freude und Zusammenhalt, doch am nächsten Abend findet Penny ihn tot in seinem Wagen. Zurück bleiben Fiedel, Mantel, Münzen, eine Kiste voller kleiner Dinge und sein Brief, die Freude nicht zu verlieren. Ein zweiter, fremder Brief schickt sie nach Bret — und aus Trauer wird ein Schwur.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-inner lead-text">
+              <div class="section-tag">Was an Immerwacht bleibt</div>
+              <h2>Der Ort, an dem Freude in Verachtung umschlug</h2>
+              <p>
+                Für Penny ist Immerwacht nicht zuerst Reichspolitik, Größe oder Hauptstadtglanz. Die Stadt bleibt mit einem ganz privaten Bruch verbunden. Mit einer Bühne, die zur Falle wurde. Mit Leuten, die Lachen mit Herabsetzung verwechselt haben. Mit einer Ordnung, die nur für die Richtigen gilt.
+              </p>
+              <p>
+                Genau hier formt sich ihr bitterer Entschluss. Nicht heldisch, eher hart und nüchtern: Nie wieder tatenlos zusehen, wenn eine Gruppe unter Druck zerfällt, weil jemand mit Einfluss glaubt, Menschen wie Requisiten behandeln zu dürfen.
+              </p>
+              <div class="focus-quote">
+                „Wenn ich einmal Teil von etwas bin, dann halte ich es zusammen. Oder ich gehe unter, während ich es versuche.“
+                <span>— Pennys stiller Schwur</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="wissen">
+      <div class="container two-col">
+        <article class="panel">
+          <div class="panel-inner">
+            <div class="section-tag">Was du über die Welt mitbringst</div>
+            <h2>Praktisches Weltwissen statt Gelehrsamkeit</h2>
+            <p>
+              Penny denkt nicht akademisch und nicht adlig. Sie denkt reisend, sozial und konkret. Städte erschließen sich ihr nicht über Archive, Gesetze oder Abstammung, sondern über ihre Straßen, Märkte, Plätze, Wirte, Bühnenarbeiter, Schausteller und das Publikum, das zwischen ehrlicher Freude und grausamer Schaulust schwankt.
+            </p>
+            <div class="facts-grid" style="margin-top:1rem;">
+              <article class="fact-card">
+                <h3>Mengen lesen</h3>
+                <p>Sie spürt, wann eine Gasse kippt, bevor jemand die Stimme hebt. Sie bemerkt, wann ein Markt unruhig wird und Ärger gleich greifbar ist.</p>
+              </article>
+              <article class="fact-card">
+                <h3>Öffentliche Stimmungen</h3>
+                <p>Sie erkennt den Unterschied zwischen echtem Applaus und Blicken, die nur darauf warten, dass jemand sich blamiert oder fällt.</p>
+              </article>
+              <article class="fact-card">
+                <h3>Zwei Gesichter jeder Stadt</h3>
+                <p>Für Penny zeigen Plätze nur das eine Gesicht. Das andere offenbart sich daran, was eine Stadt mit jenen tut, die nicht zählen.</p>
+              </article>
+              <article class="fact-card">
+                <h3>Macht in Bildern</h3>
+                <p>Sie fragt nicht zuerst nach Staatsform. Sie fragt: Wer darf lachen? Wer darf auftreten? Wer wird öffentlich erniedrigt? Und wer bleibt folgenlos unberührt?</p>
+              </article>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-inner">
+            <div class="section-tag">Was Penny schneller merkt</div>
+            <h2>Feine Brüche im Miteinander</h2>
+            <ul class="insight-list">
+              <li><strong>Wenn ein Raum Streit in sich trägt.</strong> Noch ehe Stimmen laut werden, spürt sie Reibung, verkrampfte Höflichkeit und drohendes Kippen.</li>
+              <li><strong>Wenn Menschen Applaus spielen, aber Angst meinen.</strong> Gerade geübte Oberflächen fallen ihr auf, weil sie Bühnen und Publikum kennt.</li>
+              <li><strong>Wenn Hilfe hinter Witz versteckt wird.</strong> Sie nimmt leise Verzweiflung oft eher wahr als jene, die nur auf Worte achten.</li>
+              <li><strong>Wenn eine Stadt Menschen verschluckt.</strong> Geräusche, Gerüchte und Umgang mit Straßenkunst verraten ihr schneller als vielen anderen, wie grausam ein Ort im Kern wirklich ist.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="orte">
+      <div class="container">
+        <div class="section-header">
+          <h2>Orte, die für Penny Bedeutung tragen</h2>
+          <p>
+            Manche dieser Orte sind feste Punkte auf Karten. Andere sind eher verlorene Zustände. Für Penny sind sie trotzdem real, weil sie über Zugehörigkeit, Scham, Auftritt und Verlust in ihr weiterwirken.
+          </p>
+        </div>
+
+        <div class="places-grid">
+          <article class="fact-card">
+            <h3>Der Wanderfunke</h3>
+            <p>Kein einzelner Fleck Erde, sondern ein ganzes Leben. Wagen, Zelt, Lampenlicht, Musik, die Wärme gemeinsamer Abende. Für andere nur ein Zirkus, für Penny Heimat in Bewegung.</p>
+          </article>
+          <article class="fact-card">
+            <h3>Immerwacht</h3>
+            <p>Die Kaiserstadt ist für viele ein Symbol von Reich und Ordnung. Für Penny ist sie zuerst der Ort, an dem der Wanderfunke zerbrochen ist und Einfluss offen über Würde triumphierte.</p>
+          </article>
+          <article class="fact-card">
+            <h3>Straßenfeste, Märkte und Plätze</h3>
+            <p>Das sind ihre natürlichen Räume. Sie kennt das Pflaster, auf dem gespielt wird, die improvisierten Bühnen, das unstete Publikum und die gefährliche Linie zwischen Feier und Schaulust.</p>
+          </article>
+          <article class="fact-card">
+            <h3>Der Wagen ihres Ziehvaters</h3>
+            <p>Ein privater Ort, fast heiliger als jede Halle. Dort endete Rykarns Leben. Dort lagen Fiedel, Mantel, Kiste und Abschiedsbrief. Für Penny bleibt dieser Raum ein stiller Brennpunkt von Liebe und Verlust.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="kontakte">
+      <div class="container two-col">
+        <article class="panel">
+          <div class="panel-inner">
+            <div class="section-tag">Wichtige Menschen ihres Lebens</div>
+            <h2>Gesichter des Wanderfunken</h2>
+            <div class="contacts-grid">
+              <article class="contact-card">
+                <h3>Rykarn Flammenfiedel</h3>
+                <p>Drachengeborener Musiker, Ziehvater, Herz der Truppe. Tief, rau, humorvoll. Er nahm Penny auf, ohne Märchen daraus zu machen, und lehrte sie, dass Freude mehr sein kann als Unterhaltung.</p>
+              </article>
+              <article class="contact-card">
+                <h3>Mira Fadenflug</h3>
+                <p>Akrobatin, die sich über Seile bewegte, als hätte die Schwerkraft mit ihr einen stillen Vertrag geschlossen. Teil des familiären Kerns des Wanderfunken.</p>
+              </article>
+              <article class="contact-card">
+                <h3>Onkel Brann</h3>
+                <p>Mensch mit großen Händen, großem Fluchen und noch größeren Geschichten. Er stellte Zeltstangen und hielt Stimmungen oft ebenso zuverlässig zusammen wie das Lager.</p>
+              </article>
+              <article class="contact-card">
+                <h3>Siv Lichterkranz</h3>
+                <p>Jongleurin mit Sternen in den Händen. Teil jener leichten, warmen Welt, die Penny später nur noch in Bruchstücken mit sich trägt.</p>
+              </article>
+              <article class="contact-card">
+                <h3>Jasko Nadelzunge</h3>
+                <p>Messerwerfer, trocken, fürsorglich unter harter Oberfläche. Er war es, der bei Velcoran als Erster nicht mehr hinnahm, was geschah — und dafür starb.</p>
+              </article>
+              <article class="contact-card">
+                <h3>Lord Cadrin Velcoran</h3>
+                <p>Adliger Gastgeber in den Marmorhöhen. Für Penny ein Gesicht jener höfischen Welt, die Verachtung geschniegelt auftreten lässt und hinterher bestimmt, was als Wahrheit gelten darf.</p>
+              </article>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-inner">
+            <div class="section-tag">Exklusive Kontakte und Namen</div>
+            <h2>Netz aus Künstlern, Schaustellern und Mitläufern</h2>
+            <p>
+              Diese Namen gehören stärker zu Pennys Welt als zur übrigen Gruppe. Nicht automatisch enge Vertraute, aber Menschen aus jenem Milieu, das sie instinktiv liest und versteht.
+            </p>
+            <div class="notice-grid" style="margin-top:1rem;">
+              <article class="notice-card">
+                <h3>Milo Federhut</h3>
+                <p>Halblings-Jongleur. Einer von denen, die man auf Festen schneller ernst nehmen sollte, als sie auf den ersten Blick wirken.</p>
+              </article>
+              <article class="notice-card">
+                <h3>Madame Zorella</h3>
+                <p>Wahrsagerin. Ob echte Gabe oder geschulte Beobachtung, bleibt offen. Für Penny trotzdem Teil des reisenden Netzwerks.</p>
+              </article>
+              <article class="notice-card">
+                <h3>Garret Blasshand</h3>
+                <p>Adliger Sohn mit Schwäche für Straßenkunst. Ein Name, der zwischen zwei Welten steht: höfisch geboren, aber nicht ganz blind für die Bühne unten.</p>
+              </article>
+              <article class="notice-card">
+                <h3>Keshar Glutlied</h3>
+                <p>Drachengeborener Barde. Ein Kontakt, der Beruf, Herkunft und Öffentlichkeit auf eine Weise verbindet, die Penny sofort einordnet.</p>
+              </article>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="ziele">
+      <div class="container two-col">
+        <article class="panel">
+          <div class="panel-inner">
+            <div class="section-tag">Offene Ziele</div>
+            <h2>Was Penny mit sich trägt</h2>
+            <ul class="goal-list">
+              <li><strong>Immerwacht verstehen.</strong> Sie will begreifen, was damals wirklich geschah und wie weit die Macht Velcorans tatsächlich reichte.</li>
+              <li><strong>Jaskos Tod darf kein Fleck bleiben.</strong> Nicht bloß Trauer, sondern die Weigerung, seinen Tod als folgenlose Fußnote stehenzulassen.</li>
+              <li><strong>Rykarns Kiste und Notizen entschlüsseln.</strong> Vielleicht hat er mehr hinterlassen, als Penny bisher versteht — nicht nur Erinnerung, sondern Richtung.</li>
+              <li><strong>Eine neue Gruppe bewahren.</strong> Sie sucht Zugehörigkeit, aber nicht blind. Sie will Teil von etwas sein, das unter echtem Druck nicht sofort zerbricht.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-inner">
+            <div class="section-tag">Innere Wahrheit</div>
+            <h2>Licht als Schild</h2>
+            <p>
+              Penny ist wirklich die Leichte, Helle und Begeisterte, als die sie wirkt. Aber dieses Licht ist nicht nur Temperament. Es ist auch Technik, Schutz und Haltung. Wenn sie Menschen zum Lächeln bringt, hält sie für einen Moment die Dunkelheit auf Abstand — bei anderen und bei sich selbst.
+            </p>
+            <p>
+              Gerade deshalb reagiert sie so empfindlich auf das Auseinanderbrechen von Gruppen. Für sie ist das nie nur organisatorisch. Es ist immer auch der Moment, in dem Wärme verloren geht und die Welt wieder kalt genug wird, um Menschen einzeln zu zerdrücken.
+            </p>
+            <div class="focus-quote">
+              Sie macht Licht, weil sie weiß, wie schnell alles dunkel werden kann.
+              <span>— Kern ihrer Figur</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="container">
+        <div class="closing-card">
+          <div class="section-tag">Schlussakkord</div>
+          <h2>Von der Bühne nach Bret</h2>
+          <p>
+            Am Ende bleiben Fiedel, Mantel, ein paar Münzen, eine Kiste voller Bedeutung und zwei Briefe. Der eine stammt von Rykarn. Kein großes Pathos, eher eine letzte Bitte: die Freude nie ganz preiszugeben, selbst dann nicht, wenn die Welt sie lächerlich macht. Der andere ist fremd, ruhig, klar und fast zu höflich, um harmlos zu wirken. Er schickt Penny nach Bret, zu einer Gruppe, die ihre Hilfe brauche, um wirklich ein Team zu werden.
+          </p>
+          <p>
+            Genau dort beginnt für Penny nicht nur ein neues Kapitel, sondern die schärfste Form ihres eigenen Schwurs. Nach Jasko, nach Velcoran, nach dem langsamen Sterben des Wanderfunken und nach Rykarns Ende will sie nicht einfach nur weiterreisen. Sie will verhindern, dass sich derselbe Bruch wiederholt. Kann sie helfen, etwas zusammenzuhalten, bevor Angst, Misstrauen oder Macht es zerreißen? Kann aus Bühne wieder Gemeinschaft werden? Und kann Freude stark genug sein, nicht nur zu trösten, sondern Menschen tatsächlich zusammenzuhalten?
+          </p>
+          <div class="footer-note">Gebaut als eigenständige HTML-Charakterseite im mittelalterlich-fantastischen Stil mit stärker „bardischem“ Bühnen- und Wandertruppen-Flair.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
